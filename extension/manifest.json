@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Filter Mover",
+  "version": "1.0.0",
+  "description": "Automatycznie przenosi pobrane pliki .filter (np. z FilterBlade) do wybranego folderu.",
+  "permissions": ["downloads", "nativeMessaging", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Filter Mover – ustawienia"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}

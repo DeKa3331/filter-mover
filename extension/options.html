@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Filter Mover – ustawienia</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 20px; }
+    label { display: block; margin: 16px 0 4px; font-weight: 600; }
+    .row { display: flex; gap: 8px; }
+    input[type=text] { flex: 1; padding: 6px 8px; font: inherit; }
+    button { padding: 6px 12px; font: inherit; cursor: pointer; }
+    .radio label, .check label { display: inline; font-weight: normal; margin: 0 16px 0 4px; }
+    #status { margin-top: 12px; min-height: 1.5em; }
+    .ok { color: #2e7d32; } .err { color: #c62828; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    td { border-top: 1px solid #ddd; padding: 4px; vertical-align: top; word-break: break-all; }
+    .muted { color: #777; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Filter Mover</h1>
+  <p class="muted">Po pobraniu pliku <code>.filter</code> rozszerzenie przerzuci go do folderu poniżej.</p>
+
+  <div class="check">
+    <input type="checkbox" id="enabled"><label for="enabled">Włączone</label>
+  </div>
+
+  <label for="targetDir">Folder docelowy</label>
+  <div class="row">
+    <input type="text" id="targetDir" placeholder="C:\Users\...\Documents\My Games\Path of Exile">
+    <button id="pick">Wybierz…</button>
+  </div>
+
+  <label>Tryb</label>
+  <div class="radio">
+    <input type="radio" name="mode" id="move" value="move"><label for="move">Przenieś (usuń z Pobranych)</label>
+    <input type="radio" name="mode" id="copy" value="copy"><label for="copy">Kopiuj</label>
+  </div>
+
+  <p>
+    <button id="save">Zapisz</button>
+    <button id="test">Test połączenia z hostem</button>
+  </p>
+  <div id="status"></div>
+
+  <h2 style="font-size:16px">Ostatnie operacje</h2>
+  <table id="history"></table>
+
+  <script src="options.js"></script>
+</body>
+</html>
