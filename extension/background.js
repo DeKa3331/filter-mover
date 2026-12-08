@@ -11,27 +11,40 @@ chrome.downloads.onChanged.addListener(async (delta) => {
   const [item] = await chrome.downloads.search({ id: delta.id });
   if (!item || !item.filename.toLowerCase().endsWith('.filter')) return;
 
-  const { targetDir, mode = 'move', enabled = true } =
-    await chrome.storage.local.get(['targetDir', 'mode', 'enabled']);
-  if (!enabled) return;
-  if (!targetDir) {
-    await logResult({ ok: false, error: 'Nie ustawiono folderu docelowego.' }, item.filename);
+  const s = await getSettings();
+  if (!s.enabled) return;
+  if (!s.dirPoe1 && !s.dirPoe2) {
+    await logResult({ ok: false, error: 'Nie ustawiono żadnego folderu docelowego.' }, item.filename);
     return;
   }
 
   let res;
   try {
+    // Host sam rozpoznaje grę (PoE1 / PoE2) po treści pliku i wybiera folder
     res = await chrome.runtime.sendNativeMessage(HOST, {
       action: 'transfer',
       src: item.filename,
-      destDir: targetDir,
-      move: mode === 'move',
+      destDirs: { poe1: s.dirPoe1, poe2: s.dirPoe2 },
+      unknown: s.unknown,
+      move: s.mode === 'move',
     });
   } catch (e) {
     res = { ok: false, error: 'Brak połączenia z hostem: ' + e.message };
   }
   await logResult(res, item.filename);
 });
+
+async function getSettings() {
+  const s = await chrome.storage.local.get(
+    ['targetDir', 'dirPoe1', 'dirPoe2', 'unknown', 'mode', 'enabled']);
+  return {
+    dirPoe1: s.dirPoe1 ?? s.targetDir ?? '', // migracja z wersji 1.0 (jeden folder)
+    dirPoe2: s.dirPoe2 ?? '',
+    unknown: s.unknown ?? 'leave',
+    mode: s.mode ?? 'move',
+    enabled: s.enabled ?? true,
+  };
+}
 
 async function logResult(res, src) {
   const entry = { time: new Date().toLocaleString('pl-PL'), src, ...res };

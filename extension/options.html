@@ -26,10 +26,25 @@
     <input type="checkbox" id="enabled"><label for="enabled">Włączone</label>
   </div>
 
-  <label for="targetDir">Folder docelowy</label>
+  <p class="muted">Gra jest rozpoznawana po treści pliku (nagłówek FilterBlade „for Path of Exile 2” / „game=Poe2”).</p>
+
+  <label for="dirPoe1">Folder dla filtrów PoE 1</label>
   <div class="row">
-    <input type="text" id="targetDir" placeholder="C:\Users\...\Documents\My Games\Path of Exile">
-    <button id="pick">Wybierz…</button>
+    <input type="text" id="dirPoe1" placeholder="C:\Users\...\Documents\My Games\Path of Exile">
+    <button class="pick" data-target="dirPoe1">Wybierz…</button>
+  </div>
+
+  <label for="dirPoe2">Folder dla filtrów PoE 2</label>
+  <div class="row">
+    <input type="text" id="dirPoe2" placeholder="C:\Users\...\Documents\My Games\Path of Exile 2">
+    <button class="pick" data-target="dirPoe2">Wybierz…</button>
+  </div>
+
+  <label>Gdy nie da się rozpoznać gry</label>
+  <div class="radio">
+    <input type="radio" name="unknown" id="u-leave" value="leave"><label for="u-leave">Zostaw w Pobranych</label>
+    <input type="radio" name="unknown" id="u-poe1" value="poe1"><label for="u-poe1">Traktuj jako PoE 1</label>
+    <input type="radio" name="unknown" id="u-poe2" value="poe2"><label for="u-poe2">Traktuj jako PoE 2</label>
   </div>
 
   <label>Tryb</label>

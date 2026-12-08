@@ -10,7 +10,7 @@ import shutil
 import struct
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def read_message():
@@ -28,17 +28,54 @@ def send_message(obj):
     sys.stdout.buffer.flush()
 
 
+# Znaczniki treści na wypadek filtrów spoza FilterBlade (bez nagłówka NeverSinka)
+POE2_MARKERS = ("Waystone", "Quarterstaves", "Crossbows", "Uncut Skill Gem", "Uncut Spirit Gem", "Foci")
+POE1_MARKERS = ("Divination Card", "Heist", "Blueprint", "Contract")
+
+
+def detect_game(path):
+    """Zwraca 'poe1', 'poe2' albo None, jeśli nie da się rozpoznać."""
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        text = f.read()
+
+    # 1) Nagłówek NeverSink / FilterBlade – najpewniejszy
+    head = text[:5000]
+    if re.search(r"for Path of Exile 2|game=Poe2", head, re.I):
+        return "poe2"
+    if re.search(r"for Path of Exile\b(?!\s*2)|game=Poe1", head, re.I):
+        return "poe1"
+
+    # 2) Klasy przedmiotów występujące tylko w jednej z gier
+    p2 = sum(m in text for m in POE2_MARKERS)
+    p1 = sum(m in text for m in POE1_MARKERS)
+    if p2 > p1:
+        return "poe2"
+    if p1 > p2:
+        return "poe1"
+    return None
+
+
 def transfer(msg):
     src = os.path.realpath(msg.get("src", ""))
-    dest_dir = os.path.realpath(os.path.expandvars(msg.get("destDir", "")))
 
     # Twarde ograniczenia – host obsługuje wyłącznie pliki .filter
     if not src.lower().endswith(".filter"):
         return {"ok": False, "error": "Odrzucono: to nie jest plik .filter."}
     if not os.path.isfile(src):
         return {"ok": False, "error": "Plik źródłowy nie istnieje."}
+
+    game = detect_game(src) or msg.get("unknown")  # 'poe1' / 'poe2' / 'leave'
+    if game not in ("poe1", "poe2"):
+        return {"ok": False, "game": None,
+                "error": "Nie rozpoznano gry – plik zostawiony w Pobranych."}
+
+    dest_dir = (msg.get("destDirs") or {}).get(game, "")
+    if not dest_dir:
+        return {"ok": False, "game": game,
+                "error": f"Nie ustawiono folderu dla {game.upper()} – plik zostawiony w Pobranych."}
+    dest_dir = os.path.realpath(os.path.expandvars(dest_dir))
     if not os.path.isdir(dest_dir):
-        return {"ok": False, "error": f"Folder docelowy nie istnieje: {dest_dir}"}
+        return {"ok": False, "game": game, "error": f"Folder docelowy nie istnieje: {dest_dir}"}
 
     # "Filtr (1).filter" -> "Filtr.filter", żeby nadpisać starą wersję w grze
     name = re.sub(r" \(\d+\)(?=\.filter$)", "", os.path.basename(src), flags=re.I)
@@ -47,7 +84,7 @@ def transfer(msg):
     shutil.copy2(src, dest)  # nadpisuje istniejący plik
     if msg.get("move", True):
         os.remove(src)
-    return {"ok": True, "dest": dest}
+    return {"ok": True, "game": game, "dest": dest}
 
 
 def pick_folder(msg):
